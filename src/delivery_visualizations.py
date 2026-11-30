@@ -152,4 +152,20 @@ fig.tight_layout()
 plt.savefig(output_dir / "rf_buffer_tradeoff.png", dpi=300)
 plt.close()
 
+# Graph 7: Linear regression predicted vs. actual
+preds = pd.read_csv(output_dir / "val_predictions.csv")
+
+plt.figure(figsize=(7, 6))
+plt.scatter(preds["actual_days"], preds["linear_pred"], alpha=0.2, s=8)
+lims = [0, 60]
+plt.plot(lims, lims, "r--", label="Perfect prediction")
+plt.xlim(lims); plt.ylim(lims)
+plt.xlabel("Actual delivery days")
+plt.ylabel("Predicted delivery days")
+plt.title("Linear regression: predicted vs. actual (validation)")
+plt.legend()
+plt.tight_layout()
+plt.savefig(output_dir / "linear_pred_vs_actual.png", dpi=300)
+plt.close()
+
 print("All five visualizations saved.")

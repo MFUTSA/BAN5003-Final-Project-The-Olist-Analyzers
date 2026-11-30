@@ -132,6 +132,15 @@ rf_mae = mean_absolute_error(y_val, rf_val_predictions)
 rf_rmse = np.sqrt(mean_squared_error(y_val, rf_val_predictions))
 rf_r2 = r2_score(y_val, rf_val_predictions)
 
+# Save validation predictions for graph.
+pred_dir = Path(__file__).resolve().parent.parent / "outputs"
+pred_dir.mkdir(parents=True, exist_ok=True)
+pd.DataFrame({
+    "actual_days": y_val.values,
+    "linear_pred": linear_val_predictions,
+    "rf_pred": rf_val_predictions,
+}).to_csv(pred_dir / "val_predictions.csv", index=False)
+
 print("\nRandom Forest Results:")
 print(f"MAE: {rf_mae:.2f} days")
 print(f"RMSE: {rf_rmse:.2f} days")
