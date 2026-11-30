@@ -113,7 +113,7 @@ plt.close()
 
 # Graph 6: Buffer trade-off (two-panel version, reformatted with help from Claude)
 FINAL_BUFFER = 10                      # must match final_buffer in the regression script
-OLIST_RATIO, OLIST_LATE = 2.27, 6.9    # Stage 1 baseline (median ratio, late rate)
+OLIST_RATIO, OLIST_LATE = 2.27, 6.94    # Stage 1 baseline (median ratio, late rate)
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#666666"
 x = buffers["Buffer Days"]
 
