@@ -113,7 +113,7 @@ plt.close()
 
 # Graph 6: Buffer trade-off (two-panel version, reformatted with help from Claude)
 FINAL_BUFFER = 10                      # must match final_buffer in the regression script
-OLIST_RATIO, OLIST_LATE = 2.27, 6.94    # Stage 1 baseline (median ratio, late rate)
+OLIST_RATIO, OLIST_LATE = 2.30, 6.75    # Olist's current estimate on the test orders
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#666666"
 x = buffers["Buffer Days"]
 
@@ -123,7 +123,7 @@ fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.5), sharex=True)
 ax1.axhspan(1.0, 1.25, color=BLUE, alpha=0.10, lw=0)
 ax1.text(20.3, 1.125, "Target\n1.00–1.25", va="center", fontsize=8, color=GRAY)
 ax1.axhline(OLIST_RATIO, ls="--", lw=1.2, color=GRAY)
-ax1.text(20.3, OLIST_RATIO, f"Olist today\n{OLIST_RATIO:.2f}", va="center", fontsize=8, color=GRAY)
+ax1.text(20.3, OLIST_RATIO + 0.05, f"Olist, test orders\n{OLIST_RATIO:.2f}", va="bottom", fontsize=8, color=GRAY)
 ax1.plot(x, buffers["RF Ratio"], marker="o", ms=4, lw=2, color=BLUE)
 r = buffers.loc[x == FINAL_BUFFER, "RF Ratio"].item()
 ax1.plot(FINAL_BUFFER, r, "o", ms=9, color=BLUE, mec="white", mew=2)
@@ -133,7 +133,7 @@ ax1.set_title("Random forest: buffer days vs. delivery promise (validation)", lo
 
 # Bottom panel: late rate
 ax2.axhline(OLIST_LATE, ls="--", lw=1.2, color=GRAY)
-ax2.text(20.3, OLIST_LATE, f"Olist today\n{OLIST_LATE}%", va="center", fontsize=8, color=GRAY)
+ax2.text(20.3, OLIST_LATE + 0.5, f"Olist, test orders\n{OLIST_LATE}%", va="bottom", fontsize=8, color=GRAY)
 ax2.plot(x, buffers["RF Late (%)"], marker="o", ms=4, lw=2, color=ORANGE)
 l = buffers.loc[x == FINAL_BUFFER, "RF Late (%)"].item()
 ax2.plot(FINAL_BUFFER, l, "o", ms=9, color=ORANGE, mec="white", mew=2)
@@ -146,7 +146,7 @@ for ax in (ax1, ax2):
     ax.axvline(FINAL_BUFFER, color=GRAY, lw=1, alpha=0.5)
     ax.grid(axis="y", color="#e6e6e6")
     ax.spines[["top", "right"]].set_visible(False)
-    ax.set_xlim(-0.5, 22.5)
+    ax.set_xlim(-0.5, 24)
 
 fig.tight_layout()
 plt.savefig(output_dir / "rf_buffer_tradeoff.png", dpi=300)
