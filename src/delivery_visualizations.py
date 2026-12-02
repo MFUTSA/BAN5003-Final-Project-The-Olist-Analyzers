@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
+from load_data import load_data
 
 # Locate the outputs folder
 output_dir = Path(__file__).resolve().parent.parent / "outputs"
@@ -166,6 +167,46 @@ plt.title("Linear regression: predicted vs. actual (validation)")
 plt.legend()
 plt.tight_layout()
 plt.savefig(output_dir / "linear_pred_vs_actual.png", dpi=300)
+plt.close()
+
+# Graph 8: Olist days-from-estimate distribution (made with help from Claude)
+df = load_data()
+counts = df["days_from_est"].value_counts().sort_index()
+
+# Save the full distribution
+dist_df = pd.DataFrame({
+    "days_from_est": counts.index,
+    "orders": counts.values,
+})
+dist_df["pct_of_orders"] = dist_df["orders"] / dist_df["orders"].sum() * 100
+dist_df["pct_at_or_later"] = dist_df["orders"][::-1].cumsum()[::-1] / dist_df["orders"].sum() * 100
+dist_df.to_csv(output_dir / "olist_days_from_estimate.csv", index=False)
+
+counts = counts.loc[-40:20]                      # trim extreme tails for the chart only
+counts = counts.loc[-40:20]                      # trim extreme tails for readability
+days, n = counts.index, counts.values
+
+LIGHT_BLUE = "#8ab8f0"
+cols = [ORANGE if d > 0 else (LIGHT_BLUE if d >= -5 else BLUE) for d in days]
+cushion_share = df["days_from_est"].between(-5, 0).mean() * 100
+
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.bar(days, n, color=cols, width=0.8)
+ax.axvline(0.5, color=GRAY, ls="--", lw=1)
+ax.text(1.2, n.max() * 0.85, "Late →\n(arrived after\nthe estimate)", fontsize=9, color=ORANGE)
+ax.text(-5.3, n.max() * 0.72, f"0–5 days\nof cushion\n(~{cushion_share:.0f}% of orders)",
+        fontsize=9, color="#3f7fcf", ha="center")
+ax.set_xlabel("Days from estimate (actual − estimated; negative = early)")
+ax.set_ylabel("Orders")
+ax.set_title("Most Olist orders arrive 1–3 weeks early, but about 1 in 9 arrive within 5 days of the estimate",
+             loc="left", fontsize=11.5)
+ax.set_xticks(range(-40, 21, 5))
+ax.spines[["top", "right"]].set_visible(False)
+ax.grid(axis="y", color="#e6e6e6"); ax.set_axisbelow(True)
+fig.text(0.01, 0.01, f"{len(df):,} delivered single-item orders; chart shows −40 to +20 days.",
+         fontsize=8, color=GRAY)
+fig.tight_layout(rect=(0, 0.03, 1, 1))
+plt.savefig(output_dir / "olist_days_from_estimate.png", dpi=300)
 plt.close()
 
 print("All five visualizations saved.")

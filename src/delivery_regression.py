@@ -184,6 +184,24 @@ print(f"R-squared: {rf_test_r2:.4f}")
 # Compare with Olist's original delivery estimates
 olist_estimates = df.loc[test_df.index, "est_delivery_days"]
 
+# Stats when shaving days off Olist's estimates (test orders)
+print("\nRatio and late delivery stats when shaving days off Olist's estimates:")
+shave_results = []
+
+for cut in range(0, 16):
+    shaved = np.maximum(olist_estimates - cut, 1)
+    ratio = (shaved / y_test).median()
+    late = (y_test > shaved).mean() * 100
+    print(f"Cut {cut} days: ratio {ratio:.2f}, late {late:.2f}%")
+
+    shave_results.append({
+        "Days Cut": cut,
+        "Median Delivery Ratio": ratio,
+        "Late Deliveries (%)": late
+    })
+
+shave_df = pd.DataFrame(shave_results)
+
 olist_mae = mean_absolute_error(y_test, olist_estimates)
 olist_rmse = np.sqrt(mean_squared_error(y_test, olist_estimates))
 
@@ -207,6 +225,9 @@ else:
 # Save results in the outputs folder
 output_dir = Path(__file__).resolve().parent.parent / "outputs"
 output_dir.mkdir(parents=True, exist_ok=True)
+
+shave_df.to_csv(output_dir / "olist_shave_comparison.csv", index=False)
+print("Shave comparison saved.")
 
 model_results.to_csv(output_dir / "model_comparison.csv", index=False)
 
